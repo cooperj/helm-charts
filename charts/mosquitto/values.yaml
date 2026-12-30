@@ -1,0 +1,93 @@
+image:
+  repository: eclipse-mosquitto
+  # Defaults to <appVersion>-alpine
+  tag: ""
+
+auth:
+  # Secret holding a hashed mosquitto_passwd file.
+  # Defaults to <fullname>-auth
+  existingSecret: ""
+  passwordKey: passwd
+  # Lets clients connect without a username or password
+  anonymous:
+    enabled: false
+    # What those clients can access. Only "topic" lines work here
+    acl: |
+      topic readwrite public/#
+
+acl: |
+  user homeassistant
+  topic readwrite #
+
+  pattern readwrite %u/#
+  pattern write homeassistant/+/%u/#
+  pattern read homeassistant/status
+
+# Extra mosquitto.conf lines
+extraConfig: ""
+
+persistence:
+  enabled: true
+  existingClaim: ""
+  # Empty uses the cluster default
+  storageClassName: ""
+  size: 1Gi
+
+# How long to wait before evicting from an unreachable node.
+# With a ReadWriteOnce volume the new pod can't start until the volume is
+# released from the old node, which depends on your storage driver.
+failover:
+  tolerationSeconds: 30
+
+resources:
+  requests: { cpu: 10m, memory: 32Mi }
+  limits: { memory: 128Mi }
+
+# MQTT over WebSockets on port 9001, for browsers and web apps
+websockets:
+  enabled: false
+
+service:
+  # LoadBalancer or NodePort makes the broker reachable from outside the
+  # cluster without Traefik. Traffic is not encrypted
+  type: ClusterIP
+  annotations: {}
+
+traefik:
+  plain:
+    enabled: false
+    entryPoint: mqtt
+  tls:
+    enabled: false
+    entryPoint: mqtts
+    host: ""
+    # Defaults to <fullname>-tls
+    secretName: ""
+  # ws://, needs websockets.enabled
+  websockets:
+    enabled: false
+    entryPoint: web
+    host: ""
+  # wss://, needs websockets.enabled
+  websocketsSecure:
+    enabled: false
+    entryPoint: websecure
+    # Defaults to traefik.tls.host
+    host: ""
+    # Defaults to the same Secret as traefik.tls
+    secretName: ""
+
+# Covers traefik.tls.host and the websocketsSecure host
+certificate:
+  enabled: false
+  issuerRef:
+    name: letsencrypt
+    kind: ClusterIssuer
+
+externalSecret:
+  enabled: false
+  storeRef:
+    name: bitwarden
+    kind: ClusterSecretStore
+  remoteKey: mosquitto-passwd
+  refreshInterval: 1h

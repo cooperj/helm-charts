@@ -1,0 +1,9 @@
+Mosquitto is available in the cluster at {{ include "mosquitto.fullname" . }}.{{ .Release.Namespace }}.svc:1883
+{{- if .Values.websockets.enabled }}
+WebSockets are on port 9001 of the same Service.
+{{- end }}
+{{- if not .Values.externalSecret.enabled }}
+
+It needs the Secret "{{ include "mosquitto.authSecret" . }}" with the key "{{ .Values.auth.passwordKey }}",
+containing a mosquitto_passwd file. The pod will not start until it exists.
+{{- end }}

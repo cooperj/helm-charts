@@ -1,0 +1,120 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "mosquitto.fullname" . }}
+  labels:
+    {{- include "mosquitto.labels" . | nindent 4 }}
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      {{- include "mosquitto.selectorLabels" . | nindent 6 }}
+  template:
+    metadata:
+      labels:
+        {{- include "mosquitto.labels" . | nindent 8 }}
+      annotations:
+        checksum/config: {{ include (print .Template.BasePath "/configmap.yaml") . | sha256sum }}
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1883
+        runAsGroup: 1883
+        fsGroup: 1883
+        seccompProfile: { type: RuntimeDefault }
+      tolerations:
+        {{- range list "node.kubernetes.io/not-ready" "node.kubernetes.io/unreachable" }}
+        - key: {{ . }}
+          operator: Exists
+          effect: NoExecute
+          tolerationSeconds: {{ $.Values.failover.tolerationSeconds }}
+        {{- end }}
+      # Lets the reloader signal mosquitto
+      shareProcessNamespace: true
+      # Mosquitto wants to own its password and ACL files, and Secret and
+      # ConfigMap mounts are owned by root, so it reads copies
+      initContainers:
+        - name: copy-auth
+          image: {{ include "mosquitto.image" . | quote }}
+          command:
+            - sh
+            - -ec
+            - |
+              umask 077
+              cp /mosquitto/secret/passwd /mosquitto/auth/passwd.new
+              cp /mosquitto/config/acl.conf /mosquitto/auth/acl.conf.new
+              mv -f /mosquitto/auth/passwd.new /mosquitto/auth/passwd
+              mv -f /mosquitto/auth/acl.conf.new /mosquitto/auth/acl.conf
+          securityContext:
+            {{- include "mosquitto.containerSecurityContext" . | nindent 12 }}
+          volumeMounts:
+            - { name: config, mountPath: /mosquitto/config, readOnly: true }
+            - { name: secret, mountPath: /mosquitto/secret, readOnly: true }
+            - { name: auth, mountPath: /mosquitto/auth }
+      containers:
+        - name: mosquitto
+          image: {{ include "mosquitto.image" . | quote }}
+          ports:
+            - { name: mqtt, containerPort: 1883 }
+            {{- if .Values.websockets.enabled }}
+            - { name: websockets, containerPort: 9001 }
+            {{- end }}
+          readinessProbe:
+            tcpSocket: { port: mqtt }
+            periodSeconds: 30
+          resources:
+            {{- toYaml .Values.resources | nindent 12 }}
+          securityContext:
+            {{- include "mosquitto.containerSecurityContext" . | nindent 12 }}
+          volumeMounts:
+            - { name: config, mountPath: /mosquitto/config, readOnly: true }
+            - { name: auth, mountPath: /mosquitto/auth, readOnly: true }
+            - { name: data, mountPath: /mosquitto/data }
+        # Reloads mosquitto when the password Secret changes
+        - name: reloader
+          image: {{ include "mosquitto.image" . | quote }}
+          command:
+            - sh
+            - -c
+            - |
+              umask 077
+              while sleep 10; do
+                cmp -s /mosquitto/secret/passwd /mosquitto/auth/passwd && continue
+                rm -f /mosquitto/auth/passwd.new
+                cp /mosquitto/secret/passwd /mosquitto/auth/passwd.new &&
+                  mv -f /mosquitto/auth/passwd.new /mosquitto/auth/passwd &&
+                  echo "password file changed, reloading" &&
+                  kill -HUP $(pidof mosquitto)
+              done
+          resources:
+            requests: { cpu: 1m, memory: 4Mi }
+            limits: { memory: 16Mi }
+          securityContext:
+            {{- include "mosquitto.containerSecurityContext" . | nindent 12 }}
+          volumeMounts:
+            - { name: secret, mountPath: /mosquitto/secret, readOnly: true }
+            - { name: auth, mountPath: /mosquitto/auth }
+      volumes:
+        - name: config
+          configMap:
+            name: {{ include "mosquitto.fullname" . }}-config
+            defaultMode: 0440
+        - name: secret
+          secret:
+            secretName: {{ include "mosquitto.authSecret" . }}
+            defaultMode: 0440
+            items:
+              - { key: {{ .Values.auth.passwordKey }}, path: passwd }
+        - name: auth
+          emptyDir:
+            medium: Memory
+        - name: data
+          {{- if .Values.persistence.enabled }}
+          persistentVolumeClaim:
+            claimName: {{ .Values.persistence.existingClaim | default (printf "%s-data" (include "mosquitto.fullname" .)) }}
+          {{- else }}
+          emptyDir: {}
+          {{- end }}

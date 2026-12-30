@@ -1,0 +1,23 @@
+{{- if .Values.certificate.enabled }}
+{{- $hosts := compact (list .Values.traefik.tls.host) }}
+{{- if .Values.traefik.websocketsSecure.enabled }}
+{{- $hosts = append $hosts (include "mosquitto.websocketsSecureHost" .) | uniq }}
+{{- end }}
+{{- if not $hosts }}
+{{- fail "traefik.tls.host is required" }}
+{{- end }}
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: {{ include "mosquitto.tlsSecret" . }}
+  labels:
+    {{- include "mosquitto.labels" . | nindent 4 }}
+spec:
+  secretName: {{ include "mosquitto.tlsSecret" . }}
+  dnsNames:
+    {{- range $hosts }}
+    - {{ . | quote }}
+    {{- end }}
+  issuerRef:
+    {{- toYaml .Values.certificate.issuerRef | nindent 4 }}
+{{- end }}

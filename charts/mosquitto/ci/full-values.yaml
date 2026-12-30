@@ -1,0 +1,11 @@
+auth:
+  anonymous: { enabled: true }
+websockets: { enabled: true }
+service: { type: LoadBalancer }
+traefik:
+  websockets: { enabled: true, host: ws.example.com }
+  websocketsSecure: { enabled: true, host: wss.example.com }
+  plain: { enabled: true }
+  tls: { enabled: true, host: mqtt.example.com }
+certificate: { enabled: true }
+externalSecret: { enabled: true }
