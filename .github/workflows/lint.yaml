@@ -2,7 +2,7 @@ name: Lint Charts
 
 on:
   pull_request:
-    paths: ['charts/**']
+    paths: ['charts/**', 'skills/**']
 
 jobs:
   lint:
@@ -15,6 +15,9 @@ jobs:
           fetch-depth: 0
 
       - uses: azure/setup-helm@2f5e7bc67f1f9972ab16657bb795f36d8f04de0e # v5.1.0
+
+      - name: Check chart READMEs
+        run: bash skills/chart-readme-checker/scripts/check-readmes.sh
 
       - name: Lint all charts
         run: |
