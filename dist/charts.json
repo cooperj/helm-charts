@@ -1,9 +1,16 @@
 [
   {
     "name": "hello-container",
-    "version": "1.2.2",
+    "version": "1.2.3",
     "appVersion": "1.2.1",
     "description": "A Helm chart for deploying ghcr.io/cooperj/hello-container",
-    "readme": false
+    "readme": true
+  },
+  {
+    "name": "mosquitto",
+    "version": "0.1.0",
+    "appVersion": "2.1.4",
+    "description": "MQTT hosted by your Kubernetes cluster using Eclipse Mosquitto, with password authentication and optional WebSockets, Traefik routes, cert-manager TLS and External Secrets",
+    "readme": true
   }
 ]

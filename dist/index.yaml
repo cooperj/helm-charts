@@ -3,7 +3,24 @@ entries:
   hello-container:
   - apiVersion: v2
     appVersion: 1.2.1
-    created: "2026-08-29T00:10:09.823090455Z"
+    created: "2026-12-30T21:16:46.734145Z"
+    description: A Helm chart for deploying ghcr.io/cooperj/hello-container
+    digest: ff013948209702308714ef847b7111f47c78de591fa8db40e308b3175867b25d
+    home: https://github.com/cooperj/hello-container
+    maintainers:
+    - email: hi@joshc.uk
+      name: Josh Cooper
+      url: https://www.joshc.uk
+    name: hello-container
+    sources:
+    - https://github.com/cooperj/hello-container
+    type: application
+    urls:
+    - https://charts.joshc.uk/releases/hello-container-1.2.3.tgz
+    version: 1.2.3
+  - apiVersion: v2
+    appVersion: 1.2.1
+    created: "2026-12-30T21:16:46.733812238Z"
     description: A Helm chart for deploying ghcr.io/cooperj/hello-container
     digest: 68ad09f5e0c324bf60899c4a67a73f1706c9acbc5730b87713a5b557fccb8d23
     home: https://github.com/cooperj/hello-container
@@ -20,7 +37,7 @@ entries:
     version: 1.2.2
   - apiVersion: v2
     appVersion: 1.2.1
-    created: "2026-08-29T00:10:09.822760421Z"
+    created: "2026-12-30T21:16:46.733521415Z"
     description: A Helm chart for deploying ghcr.io/cooperj/hello-container
     digest: 07c9f218613372e760f29f6470784fa912d0c81a2a1bb789e083af91d4f52446
     home: https://github.com/cooperj/hello-container
@@ -37,7 +54,7 @@ entries:
     version: 1.2.1
   - apiVersion: v2
     appVersion: "1.2"
-    created: "2026-08-29T00:10:09.822468878Z"
+    created: "2026-12-30T21:16:46.733207388Z"
     description: A Helm chart for deploying ghcr.io/cooperj/hello-container
     digest: 327cd01439e9064f3258ded76bfe7604a38a1df188e77b9613894e5ecdfc2e6e
     home: https://github.com/cooperj/hello-container
@@ -54,7 +71,7 @@ entries:
     version: 1.2.0
   - apiVersion: v2
     appVersion: "1.1"
-    created: "2026-08-29T00:10:09.82213727Z"
+    created: "2026-12-30T21:16:46.732849599Z"
     description: A Helm chart for deploying ghcr.io/cooperj/hello-container
     digest: 0b632a576b3f948dfde56e638497d3af87f777acec9a4efd0c81430dfe09b43f
     name: hello-container
@@ -62,4 +79,17 @@ entries:
     urls:
     - https://charts.joshc.uk/releases/hello-container-1.0.0.tgz
     version: 1.0.0
-generated: "2026-08-29T00:10:09.821727017Z"
+  mosquitto:
+  - apiVersion: v2
+    appVersion: 2.1.4
+    created: "2026-12-30T21:16:46.734800365Z"
+    description: MQTT hosted by your Kubernetes cluster using Eclipse Mosquitto, with
+      password authentication and optional WebSockets, Traefik routes, cert-manager
+      TLS and External Secrets
+    digest: 1186bdd7a430d153534e4b84a0ea73955f57598714bd9b860f24174b2fdf790a
+    name: mosquitto
+    type: application
+    urls:
+    - https://charts.joshc.uk/releases/mosquitto-0.1.0.tgz
+    version: 0.1.0
+generated: "2026-12-30T21:16:46.732496539Z"

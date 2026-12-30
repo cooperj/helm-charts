@@ -69,5 +69,6 @@ helm install hello-container joshc/hello-container -f values.yaml --namespace he
 <!-- charts:start -->
 | Chart | Version | App Version | Description |
 |---|---|---|---|
-| hello-container | 1.2.2 | 1.2.1 | A Helm chart for deploying ghcr.io/cooperj/hello-container |
+| hello-container | 1.2.3 | 1.2.1 | A Helm chart for deploying ghcr.io/cooperj/hello-container |
+| mosquitto | 0.1.0 | 2.1.4 | MQTT hosted by your Kubernetes cluster using Eclipse Mosquitto, with password authentication and optional WebSockets, Traefik routes, cert-manager TLS and External Secrets |
 <!-- charts:end -->
