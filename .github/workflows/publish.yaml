@@ -1,0 +1,41 @@
+name: Publish
+
+# Lint, then release, then build the site. Each starts only if the one before it
+# succeeded
+on:
+  push:
+    branches: [main]
+    paths: ['charts/**', 'skills/**', 'package.json', 'package-lock.json', 'scripts/**']
+  workflow_dispatch:
+    inputs:
+      force:
+        description: 'Skip the already-released version guard'
+        type: boolean
+        default: false
+
+# Release and site both push commits. Runs wait their turn instead of replacing
+# each other
+concurrency:
+  group: chart-release
+  cancel-in-progress: false
+  queue: max
+
+jobs:
+  lint:
+    uses: ./.github/workflows/lint.yaml
+    permissions:
+      contents: read
+
+  release:
+    needs: lint
+    uses: ./.github/workflows/release.yaml
+    permissions:
+      contents: write
+    with:
+      force: ${{ inputs.force == true }}
+
+  site:
+    needs: release
+    uses: ./.github/workflows/site.yaml
+    permissions:
+      contents: write

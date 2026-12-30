@@ -3,6 +3,7 @@ name: Lint Charts
 on:
   pull_request:
     paths: ['charts/**', 'skills/**']
+  workflow_call:
 
 jobs:
   lint:
@@ -30,6 +31,7 @@ jobs:
           done
 
       - name: Require a version bump for changed charts
+        if: github.event_name == 'pull_request'
         env:
           BASE: ${{ github.base_ref }}
         run: |

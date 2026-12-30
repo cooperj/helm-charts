@@ -1,17 +1,8 @@
 name: Build Site
 
+# Run by publish.yaml
 on:
-  push:
-    branches: [main]
-    paths: ['package.json', 'package-lock.json', 'scripts/**']
-  workflow_dispatch:
-
-# Shared with releases, so the two never push at the same time. Runs wait their
-# turn instead of replacing each other
-concurrency:
-  group: chart-release
-  cancel-in-progress: false
-  queue: max
+  workflow_call:
 
 jobs:
   build:

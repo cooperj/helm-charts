@@ -1,20 +1,13 @@
 name: Release Charts
 
+# Run by publish.yaml
 on:
-  push:
-    branches: [main]
-    paths: ['charts/**']
-  workflow_dispatch:
+  workflow_call:
     inputs:
       force:
         description: 'Skip the already-released version guard'
         type: boolean
         default: false
-
-concurrency:
-  group: chart-release
-  cancel-in-progress: false
-  queue: max
 
 jobs:
   release:
@@ -50,6 +43,10 @@ jobs:
           done
           echo "released=$released" >> "$GITHUB_OUTPUT"
           echo "dirs=$dirs" >> "$GITHUB_OUTPUT"
+
+      # Again here: this checkout can be newer than the commit the lint job saw
+      - name: Check chart READMEs
+        run: bash skills/chart-readme-checker/scripts/check-readmes.sh
 
       - name: Lint all charts
         run: |

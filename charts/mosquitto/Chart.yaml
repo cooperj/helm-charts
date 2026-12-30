@@ -4,3 +4,7 @@ description: MQTT hosted by your Kubernetes cluster using Eclipse Mosquitto, wit
 type: application
 version: 0.1.0
 appVersion: "2.1.4"   # renovate: datasource=docker depName=eclipse-mosquitto
+maintainers:
+  - name: Josh Cooper
+    email: hi@joshc.uk
+    url: https://www.joshc.uk
