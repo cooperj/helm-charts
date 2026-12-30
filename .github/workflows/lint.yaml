@@ -1,0 +1,47 @@
+name: Lint Charts
+
+on:
+  pull_request:
+    paths: ['charts/**', 'skills/**']
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+
+      - uses: azure/setup-helm@2f5e7bc67f1f9972ab16657bb795f36d8f04de0e # v5.1.0
+
+      - name: Check chart READMEs
+        run: bash skills/chart-readme-checker/scripts/check-readmes.sh
+
+      - name: Lint all charts
+        run: |
+          for chart in charts/*/; do
+            helm lint "$chart"
+            for values in "$chart"ci/*.yaml; do
+              [ -e "$values" ] || continue
+              helm lint "$chart" -f "$values"
+            done
+          done
+
+      - name: Require a version bump for changed charts
+        env:
+          BASE: ${{ github.base_ref }}
+        run: |
+          failed=0
+          for chart in charts/*/; do
+            chart=${chart%/}
+            git diff --quiet "origin/$BASE...HEAD" -- "$chart" ":(exclude)$chart/ci" && continue
+            name=$(basename "$chart")
+            version=$(grep '^version:' "$chart/Chart.yaml" | awk '{print $2}')
+            if [ -f "dist/releases/${name}-${version}.tgz" ]; then
+              echo "::error::${name} changed but ${version} is already released; bump the version in Chart.yaml"
+              failed=1
+            fi
+          done
+          exit $failed

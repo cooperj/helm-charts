@@ -14,6 +14,7 @@ on:
 concurrency:
   group: chart-release
   cancel-in-progress: false
+  queue: max
 
 jobs:
   release:
@@ -21,51 +22,75 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # The branch as it is now, not as it was when this run was queued
+          ref: ${{ github.ref }}
+          # Full history, to credit the commit that triggered the run
+          fetch-depth: 0
 
-      - uses: azure/setup-helm@v5
+      - uses: azure/setup-helm@2f5e7bc67f1f9972ab16657bb795f36d8f04de0e # v5.1.0
 
-      - name: Fail if any version already exists
+      - name: Find unreleased chart versions
         id: guard
-        if: ${{ !inputs.force }}
+        env:
+          FORCE: ${{ inputs.force }}
         run: |
           released=""
+          dirs=""
           for chart in charts/*/; do
             name=$(basename "$chart")
             version=$(grep '^version:' "$chart/Chart.yaml" | awk '{print $2}')
-            if [ -f "dist/releases/${name}-${version}.tgz" ]; then
-              echo "::error::${name}-${version} already released — bump the version in Chart.yaml"
-              exit 1
+            if [ "$FORCE" != "true" ] && [ -f "dist/releases/${name}-${version}.tgz" ]; then
+              echo "${name}-${version} already released, skipping"
+              continue
             fi
             released="$released ${name}@${version}"
+            dirs="$dirs $chart"
           done
           echo "released=$released" >> "$GITHUB_OUTPUT"
+          echo "dirs=$dirs" >> "$GITHUB_OUTPUT"
 
-      - name: Lint and package all charts
+      - name: Lint all charts
         run: |
-          mkdir -p dist/releases
           for chart in charts/*/; do
             helm lint "$chart"
+            for values in "$chart"ci/*.yaml; do
+              [ -e "$values" ] || continue
+              helm lint "$chart" -f "$values"
+            done
+          done
+
+      - name: Package unreleased charts
+        if: steps.guard.outputs.dirs != ''
+        env:
+          DIRS: ${{ steps.guard.outputs.dirs }}
+        run: |
+          mkdir -p dist/releases
+          for chart in $DIRS; do
             helm package "$chart" -d dist/releases
           done
 
       - name: Rebuild index from repo state (no network fetch)
+        if: steps.guard.outputs.dirs != ''
         run: |
           helm repo index dist/releases --url https://charts.joshc.uk/releases
           mv dist/releases/index.yaml dist/index.yaml
 
       - name: Capture authorship from triggering commit
+        if: steps.guard.outputs.dirs != ''
         id: author
         run: |
           {
-            echo "main=$(git log -1 --pretty=format:'%an <%ae>')"
+            echo "main=$(git log -1 --pretty=format:'%an <%ae>' "$GITHUB_SHA")"
             echo "trailers<<EOF"
-            git log -1 --pretty=%B | grep '^Co-authored-by:' || true
-            echo "Co-authored-by: $(git log -1 --pretty=format:'%an <%ae>')"
+            git log -1 --pretty=%B "$GITHUB_SHA" | grep '^Co-authored-by:' || true
+            echo "Co-authored-by: $(git log -1 --pretty=format:'%an <%ae>' "$GITHUB_SHA")"
             echo "EOF"
           } >> "$GITHUB_OUTPUT"
 
       - name: Update README chart table
+        if: steps.guard.outputs.dirs != ''
         run: |
           {
             echo "| Chart | Version | App Version | Description |"
@@ -81,7 +106,20 @@ jobs:
             !skip
           ' README.md > README.md.tmp && mv README.md.tmp README.md
      
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        if: steps.guard.outputs.dirs != ''
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Build website data
+        if: steps.guard.outputs.dirs != ''
+        run: |
+          npm ci --ignore-scripts
+          npm run build
+
       - name: Commit
+        if: steps.guard.outputs.dirs != ''
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"

@@ -10,31 +10,66 @@
     <link rel="apple-touch-icon" sizes="180x180" href="/media/favicons/180.png">
     <link href="https://fonts.googleapis.com/css2?family=Comic+Neue:wght@400;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="/media/styles.css">
+    <link rel="stylesheet" href="/media/vendor/highlight.css">
+    <link rel="stylesheet" href="/media/app.css">
 </head>
 
 <body>
     <div class="box">
         <h1>Josh's Helm Charts</h1>
     </div>
-    <div class="box">
-        <a href="https://github.com/cooperj/helm-charts" target="_blank" rel="noopener noreferrer" class="action" tabindex="0">Open Repo</a>
-        <a href="/index.yaml" class="action" tabindex="0">Open Index</a>
-    </div>
-    <div class="box">
-        
-        <strong>
-            Getting started couldn't be easier, just run the following commands to start using my charts.
-        </strong>
-        
-    </div>
-    <div class="box">
+
+    <nav class="box" data-view="install search chart" hidden>
+        <a href="#/" class="action">Home</a>
+        <a href="#/install" class="action">Install</a>
+        <a href="#/search" class="action">Search</a>
+    </nav>
+
+    <main class="view" data-view="home" hidden>
+        <div class="command-list">
+            <a class="action command-layer tile" href="#/install">Install<span>Add this repo to Helm</span></a>
+            <a class="action command-layer tile" href="#/search">Search<span>Browse the charts and read their docs</span></a>
+        </div>
+        <div class="box">
+            <a href="https://github.com/cooperj/helm-charts" target="_blank" rel="noopener noreferrer" class="action">Open Repo</a>
+            <a href="/index.yaml" class="action">Open Index</a>
+        </div>
+    </main>
+
+    <main class="view" data-view="install" hidden>
+        <div class="box">
+            <strong>
+                Getting started couldn't be easier, just run the following commands to start using my charts.
+            </strong>
+        </div>
         <div class="command-list" aria-label="Helm repository commands">
             <div class="action command-layer" role="button" tabindex="0" aria-label="Copy command: helm repo add joshc https://charts.joshc.uk"><code>helm repo add joshc https://charts.joshc.uk</code></div>
             <div class="action command-layer" role="button" tabindex="0" aria-label="Copy command: helm repo update"><code>helm repo update</code></div>
             <div class="action command-layer" role="button" tabindex="0" aria-label="Copy command: helm search repo joshc"><code>helm search repo joshc</code></div>
         </div>
-    </div>
+    </main>
+
+    <main class="view" data-view="search" hidden>
+        <div class="command-list">
+            <input id="query" class="action command-layer" type="search" placeholder="Search charts" aria-label="Search charts" autocomplete="off">
+            <p id="status" role="status"></p>
+            <div id="results" class="command-list"></div>
+        </div>
+    </main>
+
+    <main class="view" data-view="chart" hidden>
+        <article id="readme" class="readme"></article>
+    </main>
+
+    <noscript>
+        <p>This site needs JavaScript. You can still <a href="/index.yaml" class="action">open the index</a>.</p>
+    </noscript>
+
+    <script src="/media/vendor/marked.js" defer></script>
+    <script src="/media/vendor/purify.js" defer></script>
+    <script src="/media/vendor/highlight.js" defer></script>
     <script src="/media/copy.js" defer></script>
+    <script src="/media/app.js" defer></script>
 </body>
 
 </html>

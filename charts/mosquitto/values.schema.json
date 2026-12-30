@@ -1,0 +1,112 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "additionalProperties": false,
+  "definitions": {
+    "name": { "type": "string", "minLength": 1 },
+    "ref": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "name": { "$ref": "#/definitions/name" },
+        "kind": { "type": "string" }
+      }
+    },
+    "route": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "enabled": { "type": "boolean" },
+        "entryPoint": { "$ref": "#/definitions/name" },
+        "host": { "type": "string" },
+        "secretName": { "type": "string" }
+      }
+    }
+  },
+  "properties": {
+    "global": { "type": "object" },
+    "image": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "repository": { "$ref": "#/definitions/name" },
+        "tag": { "type": "string" }
+      }
+    },
+    "auth": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "existingSecret": { "type": "string" },
+        "passwordKey": { "$ref": "#/definitions/name" },
+        "anonymous": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "enabled": { "type": "boolean" },
+            "acl": { "type": "string" }
+          }
+        }
+      }
+    },
+    "acl": { "type": "string" },
+    "extraConfig": { "type": "string" },
+    "persistence": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "enabled": { "type": "boolean" },
+        "existingClaim": { "type": "string" },
+        "storageClassName": { "type": "string" },
+        "size": { "$ref": "#/definitions/name" }
+      }
+    },
+    "failover": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": { "tolerationSeconds": { "type": "integer", "minimum": 0 } }
+    },
+    "resources": { "type": "object" },
+    "websockets": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": { "enabled": { "type": "boolean" } }
+    },
+    "service": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "type": { "enum": ["ClusterIP", "NodePort", "LoadBalancer"] },
+        "annotations": { "type": "object" }
+      }
+    },
+    "traefik": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "plain": { "$ref": "#/definitions/route" },
+        "tls": { "$ref": "#/definitions/route" },
+        "websockets": { "$ref": "#/definitions/route" },
+        "websocketsSecure": { "$ref": "#/definitions/route" }
+      }
+    },
+    "certificate": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "enabled": { "type": "boolean" },
+        "issuerRef": { "$ref": "#/definitions/ref" }
+      }
+    },
+    "externalSecret": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "enabled": { "type": "boolean" },
+        "storeRef": { "$ref": "#/definitions/ref" },
+        "remoteKey": { "$ref": "#/definitions/name" },
+        "refreshInterval": { "type": "string" }
+      }
+    }
+  }
+}

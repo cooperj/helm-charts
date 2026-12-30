@@ -1,0 +1,34 @@
+{{- if .Values.traefik.plain.enabled }}
+---
+apiVersion: traefik.io/v1alpha1
+kind: IngressRouteTCP
+metadata:
+  name: {{ include "mosquitto.fullname" . }}-plain
+  labels:
+    {{- include "mosquitto.labels" . | nindent 4 }}
+spec:
+  entryPoints: [{{ .Values.traefik.plain.entryPoint }}]
+  routes:
+    - match: HostSNI(`*`)
+      services:
+        - name: {{ include "mosquitto.fullname" . }}
+          port: 1883
+{{- end }}
+{{- if .Values.traefik.tls.enabled }}
+---
+apiVersion: traefik.io/v1alpha1
+kind: IngressRouteTCP
+metadata:
+  name: {{ include "mosquitto.fullname" . }}-tls
+  labels:
+    {{- include "mosquitto.labels" . | nindent 4 }}
+spec:
+  entryPoints: [{{ .Values.traefik.tls.entryPoint }}]
+  routes:
+    - match: HostSNI(`{{ required "traefik.tls.host is required" .Values.traefik.tls.host }}`)
+      services:
+        - name: {{ include "mosquitto.fullname" . }}
+          port: 1883
+  tls:
+    secretName: {{ include "mosquitto.tlsSecret" . }}
+{{- end }}

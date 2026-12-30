@@ -2,6 +2,8 @@ replicaCount: 1
 
 image:
   repository: ghcr.io/cooperj/hello-container
+  # Defaults to the chart's appVersion
+  tag: ""
   pullPolicy: IfNotPresent
 
 imagePullSecrets: []
@@ -13,7 +15,7 @@ imagePullSecrets: []
 # and as the default service targetPort below).
 env:
   NAME: "My Cluster"
-  MESSAGE: "Overide the values for this helm chart to configure what is outputted here!"
+  MESSAGE: "Override the values for this helm chart to configure what is outputted here!"
   PORT: "3000"
   EMOJI: "🤖"
 

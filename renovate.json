@@ -1,31 +1,32 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "extends": [
-    "config:recommended"
-  ],
-  "dependencyDashboard": true,
-  "timezone": "Europe/London",
-  "schedule": [
-    "at any time"
-  ],
+  "extends": ["config:recommended"],
+  "separateMajorMinor": false,
   "customManagers": [
     {
       "customType": "regex",
-      "managerFilePatterns": [
-        "/^charts/[^/]+/Chart\\.yaml$/"
-      ],
+      "managerFilePatterns": ["/^charts/[^/]+/Chart\\.yaml$/"],
       "matchStrings": [
-        "(?:version|appVersion):\\s*[\"']?(?<currentValue>\\S+?)[\"']?\\s*#\\s*renovate:\\s*datasource=(?<datasource>\\S+)\\s+depName=(?<depName>\\S+)"
+        "appVersion: \"(?<currentValue>[^\"]+)\"\\s*# renovate: datasource=(?<datasource>\\S+) depName=(?<depName>\\S+)"
       ]
     }
   ],
   "packageRules": [
     {
-      "matchManagers": [
-        "github-actions"
-      ],
-      "groupName": "GitHub Actions",
-      "automerge": false
+      "matchPackageNames": ["eclipse-mosquitto"],
+      "extractVersion": "^(?<version>\\d+\\.\\d+\\.\\d+)-alpine$"
+    },
+    {
+      "matchManagers": ["github-actions"],
+      "groupName": "GitHub Actions"
+    },
+    {
+      "matchManagers": ["npm"],
+      "groupName": "Website packages"
+    },
+    {
+      "matchFileNames": ["charts/**"],
+      "groupName": "{{parentDir}} chart"
     },
     {
       "matchFileNames": ["charts/*/Chart.yaml"],
@@ -33,7 +34,7 @@
       "bumpVersions": [
         {
           "filePatterns": ["{{packageFileDir}}/Chart.yaml"],
-          "matchStrings": ["^version:\\s(?<version>[^\\s]+)"],
+          "matchStrings": ["^version:\\s(?<version>\\S+)"],
           "bumpType": "{{updateType}}"
         }
       ]
