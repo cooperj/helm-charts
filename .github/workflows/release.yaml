@@ -21,40 +21,58 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - uses: azure/setup-helm@v5
+      - uses: azure/setup-helm@2f5e7bc67f1f9972ab16657bb795f36d8f04de0e # v5.1.0
 
-      - name: Fail if any version already exists
+      - name: Find unreleased chart versions
         id: guard
-        if: ${{ !inputs.force }}
+        env:
+          FORCE: ${{ inputs.force }}
         run: |
           released=""
+          dirs=""
           for chart in charts/*/; do
             name=$(basename "$chart")
             version=$(grep '^version:' "$chart/Chart.yaml" | awk '{print $2}')
-            if [ -f "dist/releases/${name}-${version}.tgz" ]; then
-              echo "::error::${name}-${version} already released — bump the version in Chart.yaml"
-              exit 1
+            if [ "$FORCE" != "true" ] && [ -f "dist/releases/${name}-${version}.tgz" ]; then
+              echo "${name}-${version} already released, skipping"
+              continue
             fi
             released="$released ${name}@${version}"
+            dirs="$dirs $chart"
           done
           echo "released=$released" >> "$GITHUB_OUTPUT"
+          echo "dirs=$dirs" >> "$GITHUB_OUTPUT"
 
-      - name: Lint and package all charts
+      - name: Lint all charts
         run: |
-          mkdir -p dist/releases
           for chart in charts/*/; do
             helm lint "$chart"
+            for values in "$chart"ci/*.yaml; do
+              [ -e "$values" ] || continue
+              helm lint "$chart" -f "$values"
+            done
+          done
+
+      - name: Package unreleased charts
+        if: steps.guard.outputs.dirs != ''
+        env:
+          DIRS: ${{ steps.guard.outputs.dirs }}
+        run: |
+          mkdir -p dist/releases
+          for chart in $DIRS; do
             helm package "$chart" -d dist/releases
           done
 
       - name: Rebuild index from repo state (no network fetch)
+        if: steps.guard.outputs.dirs != ''
         run: |
           helm repo index dist/releases --url https://charts.joshc.uk/releases
           mv dist/releases/index.yaml dist/index.yaml
 
       - name: Capture authorship from triggering commit
+        if: steps.guard.outputs.dirs != ''
         id: author
         run: |
           {
@@ -66,6 +84,7 @@ jobs:
           } >> "$GITHUB_OUTPUT"
 
       - name: Update README chart table
+        if: steps.guard.outputs.dirs != ''
         run: |
           {
             echo "| Chart | Version | App Version | Description |"
@@ -82,6 +101,7 @@ jobs:
           ' README.md > README.md.tmp && mv README.md.tmp README.md
      
       - name: Commit
+        if: steps.guard.outputs.dirs != ''
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
