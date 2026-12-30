@@ -32,7 +32,7 @@ A title, a short description, then these `##` headings, spelled exactly like thi
 ## Source rules
 
 - **Service:** name the top-most organisation or person who owns the software, not whoever packaged it. Example: Mosquitto belongs to the Eclipse Foundation, even if someone else built the container.
-- **Containers:** list every image the chart runs, including init containers and sidecars, with a link to the image and to its source.
+- **Base Container(s):** list every image the chart runs, including init containers and sidecars, with a link to the image and to its source.
 - **Official:** say so if the image is published by the service's owner, or is a Docker Official Image maintained by them. Link to the evidence.
 - **Unofficial:** the README must say so, link to the image and its source, and explain why the official one is not used. Ask the developer for the links and the reason. In a pull request review, ask in a review comment and treat it as blocking.
 - Never guess an owner, link or reason. If you cannot verify a claim, ask.

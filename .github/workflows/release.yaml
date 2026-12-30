@@ -14,6 +14,7 @@ on:
 concurrency:
   group: chart-release
   cancel-in-progress: false
+  queue: max
 
 jobs:
   release:
@@ -22,6 +23,11 @@ jobs:
       contents: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # The branch as it is now, not as it was when this run was queued
+          ref: ${{ github.ref }}
+          # Full history, to credit the commit that triggered the run
+          fetch-depth: 0
 
       - uses: azure/setup-helm@2f5e7bc67f1f9972ab16657bb795f36d8f04de0e # v5.1.0
 
@@ -76,10 +82,10 @@ jobs:
         id: author
         run: |
           {
-            echo "main=$(git log -1 --pretty=format:'%an <%ae>')"
+            echo "main=$(git log -1 --pretty=format:'%an <%ae>' "$GITHUB_SHA")"
             echo "trailers<<EOF"
-            git log -1 --pretty=%B | grep '^Co-authored-by:' || true
-            echo "Co-authored-by: $(git log -1 --pretty=format:'%an <%ae>')"
+            git log -1 --pretty=%B "$GITHUB_SHA" | grep '^Co-authored-by:' || true
+            echo "Co-authored-by: $(git log -1 --pretty=format:'%an <%ae>' "$GITHUB_SHA")"
             echo "EOF"
           } >> "$GITHUB_OUTPUT"
 
@@ -100,6 +106,18 @@ jobs:
             !skip
           ' README.md > README.md.tmp && mv README.md.tmp README.md
      
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        if: steps.guard.outputs.dirs != ''
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Build website data
+        if: steps.guard.outputs.dirs != ''
+        run: |
+          npm ci --ignore-scripts
+          npm run build
+
       - name: Commit
         if: steps.guard.outputs.dirs != ''
         run: |

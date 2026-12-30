@@ -80,3 +80,6 @@ $RECYCLE.BIN/
 *.lnk
 
 # End of https://www.toptal.com/developers/gitignore/api/helm,windows,macos,linux
+# Website build
+node_modules/
+.site-preview/

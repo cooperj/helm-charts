@@ -9,7 +9,7 @@ By default every client needs a username and password, and an access control lis
 | | Who | Links |
 |---|---|---|
 | Service | [Eclipse Foundation](https://www.eclipse.org/), as the Eclipse Mosquitto project | [Website](https://mosquitto.org/), [source](https://github.com/eclipse-mosquitto/mosquitto) |
-| Container | **Official.** [`eclipse-mosquitto`](https://hub.docker.com/_/eclipse-mosquitto) is a Docker Official Image maintained by the Eclipse Foundation | [Image definition](https://github.com/docker-library/official-images/blob/master/library/eclipse-mosquitto), [Dockerfiles](https://github.com/eclipse-mosquitto/mosquitto/tree/master/docker) |
+| Base Container(s) | **Official.** [`eclipse-mosquitto`](https://hub.docker.com/_/eclipse-mosquitto) is a Docker Official Image maintained by the Eclipse Foundation | [Image definition](https://github.com/docker-library/official-images/blob/master/library/eclipse-mosquitto), [Dockerfiles](https://github.com/eclipse-mosquitto/mosquitto/tree/master/docker) |
 
 The broker, the init container and the password reloader all run this one image.
 

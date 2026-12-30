@@ -1,0 +1,9 @@
+[
+  {
+    "name": "hello-container",
+    "version": "1.2.2",
+    "appVersion": "1.2.1",
+    "description": "A Helm chart for deploying ghcr.io/cooperj/hello-container",
+    "readme": false
+  }
+]

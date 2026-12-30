@@ -1,6 +1,6 @@
-# Josh's Helm Charts
+# 🚢 Josh's Helm Charts
 
-This is my collection of random Helm charts for things that are for projects I have built or other things I want to host in my [Homelab](https://joshc.uk/tags/homelab?ref=helm-charts-repo) but I have not found a chart I am happy with. Feel free to use these charts, but be aware they're provided as-is.
+This is my collection of random Helm charts for things that are for projects I have built or other things I want to host in my [Homelab](https://joshc.uk/tags/homelab?ref=helm-charts-repo) etc. Feel free to use these charts, but be aware they're provided as-is.
 
 ## Getting Started
 

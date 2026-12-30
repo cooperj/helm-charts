@@ -7,7 +7,7 @@ A configurable "hello world" web server, for testing that a cluster can run and 
 | | Who | Links |
 |---|---|---|
 | Service | [Josh Cooper](https://github.com/cooperj) | [Source](https://github.com/cooperj/hello-container) |
-| Container | **Official.** `ghcr.io/cooperj/hello-container` is published by the application's author | [Dockerfile](https://github.com/cooperj/hello-container/blob/HEAD/Dockerfile) |
+| Base Container(s) | `ghcr.io/cooperj/hello-container` is published by the application's author (Josh Cooper) | [Dockerfile](https://github.com/cooperj/hello-container/blob/HEAD/Dockerfile) |
 
 ## Quick start
 

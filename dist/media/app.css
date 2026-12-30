@@ -1,0 +1,45 @@
+/* Additions for the chart search and README views. Base styles are in styles.css */
+
+[hidden] { display: none !important; }
+
+/* Keep content from jumping as search results change */
+body:not(.home) { justify-content: flex-start; }
+
+.view { display: flex; flex-direction: column; align-items: center; gap: 2rem; }
+
+.tile { display: block; cursor: pointer; }
+.tile span {
+    display: block;
+    font-size: 1rem;
+    font-weight: 400;
+    letter-spacing: normal;
+}
+
+#query { width: 100%; color: var(--text); outline-offset: 2px; }
+
+.readme {
+    width: min(880px, 90vw);
+    text-align: left;
+    line-height: 1.6;
+    overflow-wrap: break-word;
+}
+.readme h1 { font-size: 2.5rem; animation: none; color: var(--text); background: none; }
+.readme h2 { margin-top: 2rem; border-bottom: 2px solid var(--action-border); }
+.readme h3, .readme h4 { margin-top: 1.5rem; }
+.readme p, .readme ul, .readme ol, .readme table, .readme pre, .readme blockquote { margin-top: 1rem; }
+.readme ul, .readme ol { padding-left: 1.5rem; }
+.readme a { display: inline; padding: 0; border-radius: 0; font-size: inherit; color: #00bfff; text-decoration: underline; }
+.readme code, .readme pre { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.9em; }
+.readme :not(pre) > code { background: var(--action-bg); border-radius: 4px; padding: 0.1em 0.3em; }
+/* styles.css sets a font on every element, including the highlighted words */
+.readme pre * { font-family: inherit; font-size: inherit; }
+.readme pre code.hljs { display: inline; padding: 0; background: none; font-size: 1em; }
+.readme pre {
+    background: var(--action-bg);
+    border: 2px solid var(--action-border);
+    border-radius: 12px;
+    padding: 1rem;
+    overflow-x: auto;
+}
+.readme table { display: block; overflow-x: auto; border-collapse: collapse; }
+.readme th, .readme td { border: 1px solid var(--action-border); padding: 0.4rem 0.8rem; vertical-align: top; }
